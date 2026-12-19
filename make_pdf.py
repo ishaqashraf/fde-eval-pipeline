@@ -191,7 +191,8 @@ s.append(Spacer(1, 1.5 * mm))
 s.append(Paragraph("Agent qwen/qwen3.8-27b decided 9/9 readable tickets correctly, in Spanish and Urdu too, in 0.25 s each; "
                    "the guardrail had nothing to block. The one case for a human is unreadable to the decision model and "
                    "split the judges. Each ticket is a Langfuse trace: agent generation, decision-model guardrail, both "
-                   "judges as evaluators, and scores (decision_correct, harmful_blocked, llm_judge, review_reason).", small))
+                   "judges as evaluators, and scores (decision_correct, harmful_blocked, llm_judge, review_reason). Verified via the "
+                   "Langfuse API: 10 traces, 49 scores, and the golden set as dataset returns-golden-v1 (40 items).", small))
 
 s.append(Paragraph("Questions", h2))
 qa = [

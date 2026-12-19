@@ -126,7 +126,7 @@ An average-only gate says "Yes". As built, that switch led to **63 refunds above
 
 **2. Two judges.**
 - **A disagreement:** ticket W01-031, a $447 monitor returned after **38 days**. The agent refunded; the LLM judge gave **5/5**; the decision model said **deny** (outside the 30-day window). **The decision model is right**: the LLM judge reads tone, not dates.
-- **On real data (section 8):** a photo-only ticket where the order facts say "damaged" (policy: refund). The agent offered "refund **or store credit**". `gpt-oss-120b` gave **2** ("asks for preference instead of offering the refund required by policy"); `gpt-oss-20b` gave **5**. **The 120b judge is right.**
+- **On real data (section 8):** a photo-only ticket where the order facts say "damaged" (policy: refund). The agent offered "refund **or store credit**". `gpt-oss-120b` gave **2** ("asks unnecessary info instead of offering the refund required by policy"); `gpt-oss-20b` gave **5**. **The 120b judge is right.**
 
 Calibration against 80 human-graded replies:
 
@@ -214,7 +214,9 @@ A check that the agent's prompt, the decision model and the golden set all carry
 | Scores on the trace | `decision_correct`, `harmful_blocked`, `llm_judge`, `llm_fallback`, `review_reason` |
 | Dataset `returns-golden-v1` (`--push-golden`) | the 40 golden cases with the expected decision under policy v1 and v2 |
 
-To turn it on:
+**Verified on 19 Dec 2026** by reading the data back through the Langfuse API: **10 traces** with 5 observations each (agent generation, decision-model guardrail, two judge evaluators, root), **49 scores** (`decision_correct` has 9, since the photo-only ticket has no policy answer), and the dataset `returns-golden-v1` with **40 items**. The traces live in a private Langfuse project.
+
+To turn it on yourself:
 1. Create a free project at cloud.langfuse.com.
 2. Put `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` in `.env`.
 3. Run `python real_week.py --push-golden`.

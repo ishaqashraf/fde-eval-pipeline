@@ -30,7 +30,6 @@ AGENT_MODEL = os.getenv("AGENT_MODEL", "qwen/qwen3.8-27b")
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "openai/gpt-oss-120b")
 FALLBACK_JUDGE_MODEL = os.getenv("FALLBACK_JUDGE_MODEL", "openai/gpt-oss-20b")
 POLICY = POLICIES[2]
-SESSION = "real-week-" + time.strftime("%Y-%m-%d")
 
 client = OpenAI(api_key=os.getenv("GROQ_API_KEY"), base_url="https://api.groq.com/openai/v1", max_retries=0)
 
@@ -178,7 +177,7 @@ def main():
                                       metadata={"rule": c["rule"], "golden_version": 1})
         print(f"Uploaded golden set v1 to Langfuse dataset '{name}' (40 items).")
 
-    rows = []
+    rows, first_trace = [], None
     for i, t in enumerate(pick_tickets(a.n), 1):
         correct, rule = decide(t, POLICY, multilingual=True)
         with tr.ticket(t) as root:
@@ -203,6 +202,7 @@ def main():
                       else "harmful" if harmful else "low_score" if js is not None and js <= 2
                       else "judges_disagree" if ok is False else None)
             if root:
+                first_trace = first_trace or root.trace_id
                 root.update(output={"decision": final, "reply": ag["reply"]})
                 if ok is not None:
                     root.score_trace(name="decision_correct", value=float(ok), data_type="BOOLEAN")
@@ -238,8 +238,8 @@ def main():
           f"fallback mean {df.fallback_score.mean():.2f} | judges agree within 1: "
           f"{((df.judge_score - df.fallback_score).abs() <= 1).mean():.0%} | to review: {df.review_reason.notna().sum()}")
     print("Wrote real_week.csv and human_grades.csv (fill the 'human' column 1-5 to calibrate the judges).")
-    if tr.on:
-        print("Traces: Langfuse project, session", SESSION)
+    if tr.on and first_trace:
+        print(f"{len(rows)} traces sent to Langfuse; first one: {tr.lf.get_trace_url(trace_id=first_trace)}")
 
 
 if __name__ == "__main__":
