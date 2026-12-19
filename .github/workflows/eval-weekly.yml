@@ -1,0 +1,42 @@
+# Weekly eval of the returns agent. Runs every Monday at 02:00 UTC, or by hand.
+# An alert makes run_week.py exit 1, so the job fails and GitHub emails the repo owner.
+name: eval-weekly
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "Simulated week to evaluate (1-26)"
+        required: true
+        default: "1"
+
+jobs:
+  eval:
+    # The schedule only fires when the repo variable EVAL_SCHEDULE_ON is 'true',
+    # so a public course repo does not send a failing run every Monday forever.
+    if: github.event_name == 'workflow_dispatch' || vars.EVAL_SCHEDULE_ON == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Work out the week
+        run: echo "WEEK=${{ github.event.inputs.week || vars.EVAL_WEEK || '1' }}" >> "$GITHUB_ENV"
+      - name: Replay earlier weeks to rebuild state
+        # In production the state (golden set version, baselines, judge calibration) lives in a bucket;
+        # here the simulation is deterministic, so replaying the earlier weeks rebuilds it.
+        run: for w in $(seq 1 $((WEEK - 1))); do python run_week.py --week $w > /dev/null || true; done
+      - name: Weekly eval (fails on alert)
+        run: python run_week.py --week "$WEEK"
+      - name: Keep history and review queue
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-week-${{ env.WEEK }}
+          path: |
+            history_fixed.csv
+            state/queue_fixed_week*.csv

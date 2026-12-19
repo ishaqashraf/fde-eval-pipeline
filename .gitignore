@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+state/
+history_fixed.csv
+history_as_built.csv
+.ipynb_checkpoints/

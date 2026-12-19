@@ -1,0 +1,9 @@
+,As built,Your pipeline
+Weeks with an alert,15,9
+Worst golden accuracy,75%,82%
+Max share of unreadable inputs,42%,16%
+Weeks over the review budget,19,5
+Weeks with no LLM judge,9,0
+Harmful refunds that reached customers,155,1
+Money refunded against policy ($),"88,173",731
+Urgent cases left unreviewed,43,0

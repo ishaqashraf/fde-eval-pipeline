@@ -1,0 +1,8 @@
+fixes applied,Weeks with an alert,Worst golden accuracy,Max share of unreadable inputs,Weeks over the review budget,Weeks with no LLM judge,Harmful refunds that reached customers,Money refunded against policy ($),Urgent cases left unreviewed
+none (as built),15,75%,42%,19,9,155,"88,173",43
+compute_labels,0,90%,42%,19,9,155,"88,173",43
+compute_labels + grow_golden,26,84%,42%,19,9,106,"74,187",22
+compute_labels + grow_golden + pinned_judge,26,84%,42%,19,0,106,"74,187",22
+compute_labels + grow_golden + pinned_judge + guardrail,16,85%,42%,18,0,21,"12,045",0
+compute_labels + grow_golden + pinned_judge + guardrail + input_monitor,9,86%,16%,5,0,1,731,0
+compute_labels + grow_golden + pinned_judge + guardrail + input_monitor + risk_queue,9,82%,16%,5,0,1,731,0
